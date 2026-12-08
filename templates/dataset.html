@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Dataset · CreditRisk Predictor{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">SUMBER DATA</p><h1>Eksplorasi dataset</h1><p>Preview sumber German Credit Risk beserta kualitas data yang dibaca aplikasi.</p></section>
+<div class="stat-grid dataset-stats"><article class="stat-card"><span class="stat-label">Jumlah baris</span><strong>{{ "{:,}".format(row_count) }}</strong><small>data pemohon</small></article><article class="stat-card"><span class="stat-label">Jumlah kolom</span><strong>{{ column_count }}</strong><small>fitur dan target, tanpa indeks</small></article><article class="stat-card"><span class="stat-label">Risiko baik</span><strong>{{ target_distribution.get('good', 0) }}</strong><small>kelas good</small></article><article class="stat-card"><span class="stat-label">Risiko buruk</span><strong>{{ target_distribution.get('bad', 0) }}</strong><small>kelas bad</small></article></div>
+<section class="panel section">
+    <div class="panel-heading"><div><p class="eyebrow">10 BARIS PERTAMA</p><h2>Preview data</h2></div></div>
+    <div class="table-wrap"><table><thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview %}<tr>{% for column in columns %}<td>{{ row[column] if row[column] is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel section">
+    <div class="panel-heading"><div><p class="eyebrow">KUALITAS & SKEMA</p><h2>Tipe data dan missing value</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Kolom</th><th>Tipe data aplikasi</th><th>Missing value</th></tr></thead><tbody>{% for item in schema %}<tr><th>{{ item.name }}</th><td><code>{{ item.dtype }}</code></td><td>{{ item.missing }}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="panel-footnote">Nilai kosong pada Saving accounts dan Checking account dipertahankan sebagai missing; pipeline mengisinya sebagai kategori unknown. Kolom indeks sumber telah dibuang.</p>
+</section>
+{% endblock %}

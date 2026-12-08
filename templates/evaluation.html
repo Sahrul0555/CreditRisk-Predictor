@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi Model · CreditRisk Predictor{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">PENGUKURAN MODEL</p><h1>Evaluasi pada data uji</h1><p>Metrik dihitung dari {{ metrics.test_rows }} baris test set yang tidak digunakan untuk melatih model.</p></section>
+<div class="stat-grid evaluation-stats">
+    <article class="stat-card"><span class="stat-label">Accuracy</span><strong>{{ "%.3f"|format(metrics.accuracy) }}</strong><small>Proporsi seluruh prediksi benar</small></article>
+    <article class="stat-card"><span class="stat-label">Precision · bad</span><strong>{{ "%.3f"|format(metrics.precision_bad) }}</strong><small>Ketepatan prediksi risiko buruk</small></article>
+    <article class="stat-card"><span class="stat-label">Recall · bad</span><strong>{{ "%.3f"|format(metrics.recall_bad) }}</strong><small>Risiko buruk yang terdeteksi</small></article>
+    <article class="stat-card"><span class="stat-label">F1-Score · bad</span><strong>{{ "%.3f"|format(metrics.f1_bad) }}</strong><small>Harmonik precision dan recall</small></article>
+    <article class="stat-card"><span class="stat-label">ROC-AUC</span><strong>{{ "%.3f"|format(metrics.roc_auc) }}</strong><small>Pemisahan dua kelas</small></article>
+</div>
+<section class="content-grid section">
+    <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">CONFUSION MATRIX</p><h2>Aktual vs prediksi</h2></div></div>
+        <p class="subtle">Baris menunjukkan kelas aktual; kolom menunjukkan prediksi model.</p>
+        <div class="matrix-wrap"><table class="matrix"><thead><tr><th></th><th>Prediksi good</th><th>Prediksi bad</th></tr></thead><tbody><tr><th>Aktual good</th><td class="matrix-good">{{ metrics.confusion_matrix[0][0] }}</td><td>{{ metrics.confusion_matrix[0][1] }}</td></tr><tr><th>Aktual bad</th><td>{{ metrics.confusion_matrix[1][0] }}</td><td class="matrix-bad">{{ metrics.confusion_matrix[1][1] }}</td></tr></tbody></table></div>
+        <p class="panel-footnote">Positif didefinisikan sebagai kelas <code>bad</code>.</p>
+    </article>
+    <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">ROC CURVE</p><h2>Trade-off klasifikasi</h2></div></div>
+        <img class="roc-image" src="{{ url_for('static', filename='images/roc_curve.png') }}" alt="Kurva ROC test set dengan ROC-AUC {{ '%.3f'|format(metrics.roc_auc) }}">
+        <p class="panel-footnote">Kurva dibuat dari probabilitas kelas bad pada test set.</p>
+    </article>
+</section>
+<section class="panel report-panel">
+    <div class="panel-heading"><div><p class="eyebrow">CLASSIFICATION REPORT</p><h2>Rincian per kelas</h2></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Support</th></tr></thead><tbody>{% for label in ['good', 'bad'] %}<tr><th>{{ label }}</th><td>{{ "%.3f"|format(metrics.classification_report[label].precision) }}</td><td>{{ "%.3f"|format(metrics.classification_report[label].recall) }}</td><td>{{ "%.3f"|format(metrics.classification_report[label]['f1-score']) }}</td><td>{{ metrics.classification_report[label].support|int }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="notice"><span class="notice-icon">↔</span><div><strong>Memahami precision dan recall</strong><p>Recall kelas bad mengukur seberapa banyak kasus berisiko buruk yang tertangkap; precision kelas bad mengukur keandalan prediksi tersebut. Ambang dan trade-off harus dipilih sesuai konteks, dan accuracy saja tidak cukup.</p></div></section>
+{% endblock %}

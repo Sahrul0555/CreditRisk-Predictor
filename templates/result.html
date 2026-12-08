@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Hasil Prediksi · CreditRisk Predictor{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">HASIL ESTIMASI</p><h1>Ringkasan prediksi</h1><p>Hasil berikut dihasilkan oleh pipeline Logistic Regression.</p></section>
+<section class="panel result-panel">
+    <div class="result-summary {{ 'result-bad' if risk == 'bad' else 'result-good' }}">
+        <span class="result-symbol">{{ "!" if risk == "bad" else "✓" }}</span>
+        <div><span class="eyebrow">KATEGORI MODEL</span><h2>{{ "Risiko Buruk (Bad)" if risk == "bad" else "Risiko Baik (Good)" }}</h2><p>Prediksi kelas berdasarkan ambang probabilitas standar model.</p></div>
+    </div>
+    <div class="probability-block"><div class="metric-line"><span>Probabilitas kategori bad</span><strong>{{ "%.1f"|format(bad_probability * 100) }}%</strong></div><div class="probability-track"><div class="probability-fill {{ 'fill-bad' if risk == 'bad' else 'fill-good' }}" style="width: {{ bad_probability * 100 }}%"></div></div><p>Model memperkirakan probabilitas kategori risiko buruk sebesar {{ "%.1f"|format(bad_probability * 100) }}%. Hasil ini merupakan estimasi untuk keperluan pembelajaran dan perlu ditinjau bersama informasi lain.</p></div>
+    <div class="result-inputs"><h3>Input yang digunakan</h3><dl class="input-summary">{% for column, value in values.items() %}<div><dt>{{ column }}</dt><dd>{{ value|capitalize if value is string else value }}</dd></div>{% endfor %}</dl></div>
+    <div class="result-actions"><a class="button button-secondary" href="{{ url_for('predict') }}">Prediksi baru</a><a class="text-link" href="{{ url_for('evaluation') }}">Lihat evaluasi model →</a></div>
+</section>
+<section class="notice"><span class="notice-icon">i</span><div><strong>Probabilitas bukan kepastian</strong><p>Jangan gunakan hasil prediksi sebagai satu-satunya dasar keputusan kredit nyata. Model ini dibuat untuk pembelajaran dan mungkin mewarisi bias dataset.</p></div></section>
+{% endblock %}

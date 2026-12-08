@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Prediksi Kredit · CreditRisk Predictor{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">PREDIKSI INDIVIDU</p><h1>Data pemohon</h1><p>Isi seluruh informasi berikut untuk mendapatkan estimasi model.</p></section>
+{% if errors %}<div class="alert alert-error" role="alert"><strong>Periksa kembali input Anda</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+<form class="panel form-panel" method="post" action="{{ url_for('predict') }}">
+    <div class="form-grid">
+        <label class="field"><span>Usia <em>*</em></span><input type="number" name="Age" min="18" max="100" step="1" value="{{ values.get('Age', '') }}" required><small>Rentang 18–100 tahun</small></label>
+        <label class="field"><span>Jenis kelamin <em>*</em></span><select name="Sex" required><option value="">Pilih jenis kelamin</option>{% for option in options.Sex %}<option value="{{ option }}" {% if values.get('Sex') == option %}selected{% endif %}>{{ option|capitalize }}</option>{% endfor %}</select></label>
+        <label class="field"><span>Kategori pekerjaan (Job) <em>*</em></span><select name="Job" required><option value="">Pilih kategori</option>{% for option in options.Job %}<option value="{{ option }}" {% if values.get('Job') == option %}selected{% endif %}>Kategori {{ option }}</option>{% endfor %}</select><small>Kode kategori mengikuti dataset</small></label>
+        <label class="field"><span>Status tempat tinggal <em>*</em></span><select name="Housing" required><option value="">Pilih status</option>{% for option in options.Housing %}<option value="{{ option }}" {% if values.get('Housing') == option %}selected{% endif %}>{{ option|capitalize }}</option>{% endfor %}</select></label>
+        <label class="field"><span>Rekening tabungan <em>*</em></span><select name="Saving accounts" required><option value="">Pilih kategori</option>{% for option in options['Saving accounts'] + ['unknown'] %}<option value="{{ option }}" {% if values.get('Saving accounts') == option %}selected{% endif %}>{{ option|capitalize }}</option>{% endfor %}</select><small>Gunakan unknown jika tidak diketahui</small></label>
+        <label class="field"><span>Rekening giro <em>*</em></span><select name="Checking account" required><option value="">Pilih kategori</option>{% for option in options['Checking account'] + ['unknown'] %}<option value="{{ option }}" {% if values.get('Checking account') == option %}selected{% endif %}>{{ option|capitalize }}</option>{% endfor %}</select><small>Gunakan unknown jika tidak diketahui</small></label>
+        <label class="field"><span>Jumlah kredit <em>*</em></span><input type="number" name="Credit amount" min="1" max="1000000" step="1" value="{{ values.get('Credit amount', '') }}" required><small>Nilai lebih dari 0</small></label>
+        <label class="field"><span>Durasi kredit (bulan) <em>*</em></span><input type="number" name="Duration" min="1" max="120" step="1" value="{{ values.get('Duration', '') }}" required><small>Rentang 1–120 bulan</small></label>
+        <label class="field"><span>Tujuan pinjaman <em>*</em></span><select name="Purpose" required><option value="">Pilih tujuan</option>{% for option in options.Purpose %}<option value="{{ option }}" {% if values.get('Purpose') == option %}selected{% endif %}>{{ option|capitalize }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="form-actions"><span><em>*</em> Wajib diisi</span><button class="button button-primary" type="submit">Hitung estimasi <span aria-hidden="true">→</span></button></div>
+</form>
+<p class="form-disclaimer">Input hanya digunakan untuk menghasilkan estimasi prototipe pembelajaran ini.</p>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · CreditRisk Predictor{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">PROTOTIPE KLASIFIKASI KREDIT</p>
+        <h1>Prediksi risiko kredit dengan lebih terukur.</h1>
+        <p class="hero-copy">Eksplorasi model Logistic Regression yang dilatih pada data German Credit Risk. Hasilnya adalah estimasi pembelajaran, bukan keputusan kredit.</p>
+        <a class="button button-primary" href="{{ url_for('predict') }}">Coba prediksi <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-card"><span class="hero-card-label">MODEL STATUS</span><strong>Logistic<br>Regression</strong><span class="status-pill"><i></i> Siap digunakan</span></div>
+        <span class="floating-icon icon-check">✓</span><span class="floating-icon icon-chart">↗</span>
+    </div>
+</section>
+<section class="section">
+    <div class="section-heading"><div><p class="eyebrow">RINGKASAN DATA</p><h2>Ikhtisar proyek</h2></div><span class="subtle">Angka dari dataset dan test set aktual</span></div>
+    <div class="stat-grid">
+        <article class="stat-card"><span class="stat-icon blue">▤</span><span class="stat-label">Total data</span><strong>{{ "{:,}".format(metrics.dataset_rows) }}</strong><small>baris tervalidasi</small></article>
+        <article class="stat-card"><span class="stat-icon violet">⌘</span><span class="stat-label">Fitur prediktor</span><strong>{{ metrics.feature_count }}</strong><small>kolom tanpa indeks</small></article>
+        <article class="stat-card"><span class="stat-icon green">◉</span><span class="stat-label">Accuracy</span><strong>{{ "%.1f"|format(metrics.accuracy * 100) }}<small class="unit">%</small></strong><small>dari {{ metrics.test_rows }} data test</small></article>
+        <article class="stat-card"><span class="stat-icon amber">⌁</span><span class="stat-label">ROC-AUC</span><strong>{{ "%.3f"|format(metrics.roc_auc) }}</strong><small>kemampuan membedakan kelas</small></article>
+    </div>
+</section>
+<section class="content-grid section">
+    <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">KOMPOSISI DATA</p><h2>Distribusi risiko</h2></div><span class="tag">1.000 baris</span></div>
+        <div class="distribution">
+            {% for label, count in metrics.target_distribution.items() %}
+            <div class="distribution-row">
+                <div class="distribution-label"><span class="legend-dot {{ 'dot-good' if label == 'good' else 'dot-bad' }}"></span><span>{{ "Risiko baik" if label == "good" else "Risiko buruk" }}</span><strong>{{ count }}</strong><small>{{ "%.1f"|format(target_percentages[label]) }}%</small></div>
+                <div class="progress-track"><div class="progress-fill {{ 'fill-good' if label == 'good' else 'fill-bad' }}" style="width: {{ target_percentages[label] }}%"></div></div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="panel-footnote">Distribusi aktual pada dataset; kolom indeks tidak digunakan sebagai fitur.</p>
+    </article>
+    <article class="panel model-panel">
+        <div class="panel-heading"><div><p class="eyebrow">KUALITAS MODEL</p><h2>Fokus risiko buruk</h2></div><span class="tag tag-blue">Test set</span></div>
+        <div class="metric-line"><span>Recall kelas bad</span><strong>{{ "%.1f"|format(metrics.recall_bad * 100) }}%</strong></div>
+        <p class="metric-explain">Dari seluruh pemohon berkategori bad pada data uji, proporsi yang berhasil ditemukan model.</p>
+        <div class="metric-line"><span>Precision kelas bad</span><strong>{{ "%.1f"|format(metrics.precision_bad * 100) }}%</strong></div>
+        <p class="metric-explain">Dari seluruh prediksi bad, proporsi yang benar-benar berkategori bad.</p>
+        <a class="text-link" href="{{ url_for('evaluation') }}">Lihat evaluasi lengkap <span>→</span></a>
+    </article>
+</section>
+<section class="notice"><span class="notice-icon">i</span><div><strong>Gunakan dengan tanggung jawab</strong><p>Dataset kecil dan dapat mengandung bias historis. Prediksi model bukan kepastian maupun rekomendasi persetujuan kredit. Pertimbangkan dampak penggunaan fitur sensitif seperti jenis kelamin.</p></div></section>
+{% endblock %}
